@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../common/Sidebar';
 import Navbar from '../common/Navbar';
+import Footer from '../common/Footer';
 
 const AppLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -46,6 +47,7 @@ const AppLayout = () => {
         <main className="flex-grow-1 w-100" style={{ minWidth: 0, maxWidth: '100%', overflowX: 'clip' }}>
           <Outlet />
         </main>
+        <Footer />
       </div>
     </div>
   );

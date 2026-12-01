@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import Footer from '../../components/common/Footer';
 
 const Login = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -259,6 +260,7 @@ const Login = () => {
           </div>
         </div>
       </div>
+      <Footer variant="auth" />
     </div>
   );
 };
