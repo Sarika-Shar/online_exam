@@ -837,7 +837,9 @@ const PdfQuestionUpload = () => {
                       </span>
                     </td>
                     <td className="text-muted small">
-                      {new Date(h.created_at).toLocaleDateString()} {new Date(h.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {(h.created_at || h.createdAt)
+                        ? `${new Date(h.created_at || h.createdAt).toLocaleDateString()} ${new Date(h.created_at || h.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                        : '—'}
                     </td>
                   </tr>
                 ))}

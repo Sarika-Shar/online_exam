@@ -575,7 +575,9 @@ const StudentManagement = () => {
                         </span>
                       </td>
                       <td className="text-muted">
-                        {new Date(st.created_at).toLocaleDateString()}
+                        {(st.created_at || st.createdAt)
+                          ? new Date(st.created_at || st.createdAt).toLocaleDateString()
+                          : '—'}
                       </td>
                       <td className="text-end">
                         <button

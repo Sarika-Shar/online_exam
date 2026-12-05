@@ -39,9 +39,10 @@ const CertificateManagement = () => {
     try {
       setLoading(true);
       const res = await examService.getExams({ limit: 100 });
-      if (res.success && res.exams.length > 0) {
-        setExams(res.exams);
-        setSelectedExamId(res.exams[0].id.toString());
+      const list = res.data?.exams || res.exams || (Array.isArray(res.data) ? res.data : []);
+      if (res.success && list.length > 0) {
+        setExams(list);
+        setSelectedExamId(list[0].id.toString());
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load examinations registry.');

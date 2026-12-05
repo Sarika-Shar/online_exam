@@ -260,7 +260,7 @@ const ProctorEvidenceStudio = () => {
               <div className="card-body py-3">
                 <span className="text-muted small fw-semibold text-uppercase">Cohort Avg Trust Score</span>
                 <div className="d-flex align-items-baseline justify-content-between mt-2">
-                  <h3 className="fw-bold mb-0 text-success">{overview.averageIntegrityScore || 100}%</h3>
+                  <h3 className="fw-bold mb-0 text-success">{overview.averageIntegrityScore ?? 100}%</h3>
                   <i className="bi bi-shield-check text-success fs-3 opacity-50"></i>
                 </div>
               </div>
@@ -318,7 +318,9 @@ const ProctorEvidenceStudio = () => {
               ) : (
                 candidates.map((cand) => {
                   const isSelected = selectedAttemptId === cand.attemptId;
-                  const badgeInfo = getIntegrityBadge(cand.integrityScore);
+                  const score = cand.integrityScore ?? 100;
+                  const badgeInfo = getIntegrityBadge(score);
+                  const candVerdict = cand.proctorVerdict || cand.verdict || 'pending';
                   return (
                     <button
                       key={cand.attemptId}
@@ -333,18 +335,18 @@ const ProctorEvidenceStudio = () => {
                           {cand.name || 'Candidate'}
                         </span>
                         <span className={`badge bg-${badgeInfo.bg} rounded-pill`}>
-                          {cand.integrityScore}%
+                          {score}%
                         </span>
                       </div>
                       
                       <div className="small text-muted mb-2">
-                        <span>Roll: {cand.rollNumber || 'N/A'}</span> &bull; <span>{cand.status}</span>
+                        <span>Roll: {cand.rollNo || cand.rollNumber || 'N/A'}</span> &bull; <span>{cand.status || 'N/A'}</span>
                       </div>
 
                       <div className="d-flex justify-content-between align-items-center text-xs">
                         <span className="badge bg-light text-secondary border">
                           <i className="bi bi-camera me-1"></i>
-                          {cand.totalSnapshots} shots
+                          {cand.totalSnapshots || 0} shots
                         </span>
                         {cand.anomaliesCount > 0 ? (
                           <span className="badge bg-danger-subtle text-danger">
@@ -358,7 +360,7 @@ const ProctorEvidenceStudio = () => {
                           </span>
                         )}
                         <span className="text-capitalize small text-muted">
-                          {cand.proctorVerdict.replace('_', ' ')}
+                          {candVerdict.replace(/_/g, ' ')}
                         </span>
                       </div>
                     </button>
@@ -417,12 +419,12 @@ const ProctorEvidenceStudio = () => {
                       <div className="d-flex align-items-center justify-content-between">
                         <div>
                           <span className="text-uppercase text-muted fw-semibold small">Integrity Trust Score</span>
-                          <h2 className={`fw-black mb-0 text-${getIntegrityBadge(evidenceData.attempt?.integrityScore).bg}`}>
-                            {evidenceData.attempt?.integrityScore || 100} / 100
+                          <h2 className={`fw-black mb-0 text-${getIntegrityBadge(evidenceData.attempt?.integrityScore ?? 100).bg}`}>
+                            {evidenceData.attempt?.integrityScore ?? 100} / 100
                           </h2>
-                          <span className={`badge bg-${getIntegrityBadge(evidenceData.attempt?.integrityScore).bg}-subtle text-${getIntegrityBadge(evidenceData.attempt?.integrityScore).bg} mt-1`}>
-                            <i className={`bi ${getIntegrityBadge(evidenceData.attempt?.integrityScore).icon} me-1`}></i>
-                            {getIntegrityBadge(evidenceData.attempt?.integrityScore).label}
+                          <span className={`badge bg-${getIntegrityBadge(evidenceData.attempt?.integrityScore ?? 100).bg}-subtle text-${getIntegrityBadge(evidenceData.attempt?.integrityScore ?? 100).bg} mt-1`}>
+                            <i className={`bi ${getIntegrityBadge(evidenceData.attempt?.integrityScore ?? 100).icon} me-1`}></i>
+                            {getIntegrityBadge(evidenceData.attempt?.integrityScore ?? 100).label}
                           </span>
                         </div>
 
@@ -436,7 +438,7 @@ const ProctorEvidenceStudio = () => {
                               ? 'bg-danger'
                               : 'bg-warning text-dark'
                           }`}>
-                            {evidenceData.attempt?.proctorVerdict?.replace('_', ' ').toUpperCase() || 'PENDING'}
+                            {(evidenceData.attempt?.proctorVerdict || 'pending').replace(/_/g, ' ').toUpperCase()}
                           </span>
                         </div>
                       </div>
@@ -574,7 +576,7 @@ const ProctorEvidenceStudio = () => {
 
                               <div className="card-body p-2 bg-light rounded-bottom">
                                 <div className="d-flex justify-content-between align-items-center text-muted" style={{ fontSize: '0.72rem' }}>
-                                  <span>{new Date(snap.capturedAt).toLocaleTimeString()}</span>
+                                  <span>{snap.capturedAt ? new Date(snap.capturedAt).toLocaleTimeString() : 'N/A'}</span>
                                   <span className="text-uppercase fw-semibold">{snap.type}</span>
                                 </div>
                                 {snap.confidence && (
@@ -694,7 +696,7 @@ const ProctorEvidenceStudio = () => {
               <div className="modal-header bg-dark text-white py-2">
                 <h6 className="modal-title d-flex align-items-center gap-2">
                   <i className="bi bi-camera-fill"></i>
-                  Snapshot Inspection &bull; {new Date(activeModalSnapshot.capturedAt).toLocaleString()}
+                  Snapshot Inspection &bull; {activeModalSnapshot.capturedAt ? new Date(activeModalSnapshot.capturedAt).toLocaleString() : 'N/A'}
                 </h6>
                 <button
                   type="button"

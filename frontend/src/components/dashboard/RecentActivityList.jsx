@@ -10,8 +10,10 @@ const RecentActivityList = ({ activities = [] }) => {
   };
 
   const formatDate = (dateStr) => {
+    if (!dateStr) return '—';
     try {
       const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return '—';
       return d.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -45,7 +47,7 @@ const RecentActivityList = ({ activities = [] }) => {
                   {act.user ? act.user.name : 'System Automated'}
                 </span>
                 <span className="text-muted text-nowrap" style={{ fontSize: '0.73rem' }}>
-                  {formatDate(act.created_at)}
+                  {formatDate(act.created_at || act.createdAt)}
                 </span>
               </div>
               <div className="text-secondary mt-1" style={{ fontSize: '0.82rem', wordBreak: 'break-word' }}>

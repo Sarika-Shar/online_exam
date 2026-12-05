@@ -34,8 +34,8 @@ const AuditLogs = () => {
   const loadActionsList = async () => {
     try {
       const res = await auditLogService.getAuditActions();
-      if (res.success && res.data) {
-        setActionsList(res.data);
+      if (res.success) {
+        setActionsList(res.actions || res.data || []);
       }
     } catch (err) {
       console.error('Failed to load audit actions:', err);
@@ -52,16 +52,18 @@ const AuditLogs = () => {
         limit: pageSize,
         search: searchTerm.trim() || undefined,
         action: selectedAction || undefined,
-        startDate: startDate || undefined,
-        endDate: endDate || undefined
+        start_date: startDate || undefined,
+        end_date: endDate || undefined
       };
 
       const res = await auditLogService.getAuditLogs(params);
       if (res.success) {
-        setLogs(res.data.logs || []);
-        setTotalPages(res.data.pagination.totalPages || 1);
-        setTotalCount(res.data.pagination.totalLogs || 0);
-        setCurrentPage(res.data.pagination.page || 1);
+        const logsList = res.logs || res.data?.logs || [];
+        const pagination = res.data?.pagination || {};
+        setLogs(logsList);
+        setTotalPages(res.totalPages ?? pagination.totalPages ?? 1);
+        setTotalCount(res.total ?? pagination.totalLogs ?? logsList.length);
+        setCurrentPage(res.page ?? pagination.page ?? 1);
       } else {
         setError(res.message || 'Failed to fetch audit trail.');
       }
@@ -109,6 +111,7 @@ const AuditLogs = () => {
   const formatDate = (isoString) => {
     if (!isoString) return '—';
     const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return '—';
     return d.toLocaleString(undefined, {
       year: 'numeric',
       month: 'short',
@@ -350,7 +353,7 @@ const AuditLogs = () => {
                   {logs.map((log) => (
                     <tr key={log.id}>
                       <td className="text-nowrap text-muted fw-semibold">
-                        {formatDate(log.created_at)}
+                        {formatDate(log.created_at || log.createdAt)}
                       </td>
                       <td>
                         {log.user ? (
@@ -470,7 +473,7 @@ const AuditLogs = () => {
                     </span>
                   </div>
                   <div className="col-sm-6">
-                    <strong>Timestamp:</strong> {formatDate(activeLogModal.created_at)}
+                    <strong>Timestamp:</strong> {formatDate(activeLogModal.created_at || activeLogModal.createdAt)}
                   </div>
                   <div className="col-sm-6">
                     <strong>User:</strong> {activeLogModal.user?.name || 'System / Anonymous'} (
